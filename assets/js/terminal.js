@@ -393,10 +393,8 @@
   });
 
   /* ---------- mulai ---------- */
-  var infoUrl = 'terminal_info' +
-    (CFG.drive ? '&drive=' + encodeURIComponent(CFG.drive) + '&path=' + encodeURIComponent(CFG.path || '') : '');
-  /* FK.api membangun ?action=... — parameter tambahan ditempel manual di action */
-  FK.api(infoUrl).then(function (data) {
+  var infoParams = CFG.drive ? { drive: CFG.drive, path: CFG.path || '' } : {};
+  FK.api('terminal_info', infoParams).then(function (data) {
     info = data;
     cwd = data.cwd || '';
     var timeoutSel = $('#termTimeout');

@@ -1,0 +1,4 @@
+# Konfigurasi lokal berisi password — jangan pernah masuk repo
+.env
+*.log
+.DS_Store

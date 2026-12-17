@@ -1,0 +1,9 @@
+# FileKuy — perlindungan Apache
+Options -Indexes
+
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>
+
+RewriteEngine On
+RewriteRule ^(app|config)/ - [F,L]

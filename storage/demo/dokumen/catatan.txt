@@ -1,0 +1,2 @@
+Catatan contoh.
+File teks biasa juga bisa diedit dari file manager.

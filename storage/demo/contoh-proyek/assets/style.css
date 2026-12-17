@@ -1,0 +1,9 @@
+/* Contoh CSS */
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  margin: 40px auto;
+  max-width: 640px;
+  color: #1c1e21;
+}
+h1 { color: #216ef9; }
+li { padding: 8px 0; border-bottom: 1px solid #d1d1d1; }

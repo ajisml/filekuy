@@ -39,6 +39,9 @@ function app_config(): array
     if (!empty($env['EDITOR_MAX_KB']))   $cfg['editor_max_kb'] = max(16, (int)$env['EDITOR_MAX_KB']);
     $cfg['show_hidden']       = $bool($env['SHOW_HIDDEN'] ?? null, (bool)$cfg['show_hidden']);
     $cfg['allow_auto_drives'] = $bool($env['ALLOW_AUTO_DRIVES'] ?? null, (bool)$cfg['allow_auto_drives']);
+    $cfg['terminal_enabled']  = $bool($env['TERMINAL_ENABLED'] ?? null, (bool)($cfg['terminal_enabled'] ?? true));
+    if (!empty($env['TERMINAL_TIMEOUT'])) $cfg['terminal_timeout'] = max(5, min(3600, (int)$env['TERMINAL_TIMEOUT']));
+    if (isset($env['TERMINAL_PATH_EXTRA'])) $cfg['terminal_path_extra'] = $env['TERMINAL_PATH_EXTRA'];
     if (!empty($env['ROOTS'])) {
         $roots = [];
         foreach (explode(';', $env['ROOTS']) as $pair) {

@@ -1,12 +1,13 @@
-# FileKuy — File Manager & Text Editor PHP
+# FileKuy — File Manager, Text Editor & Terminal PHP
 
 File manager PHP satu proyek penuh (bukan single-file) dengan text editor
-ala Sublime Text. Desain flat putih + abu `#d1d1d1` + biru `#216ef9`,
+ala Sublime Text dan terminal seperti CMD. Desain flat putih + abu `#d1d1d1` + biru `#216ef9`,
 tanpa gradient, ikon SVG untuk tiap tipe file (PHP ungu, JS kuning,
 CSS biru, gambar hijau, ZIP cokelat, dan seterusnya).
 
 ![File manager](screenshot/02-file-manager.png)
 ![Text editor](screenshot/07-editor-workspace.png)
+![Terminal mode MySQL](screenshot/11-terminal-mysql.png)
 
 ## Fitur
 
@@ -43,6 +44,25 @@ CSS biru, gambar hijau, ZIP cokelat, dan seterusnya).
 - Buat/rename/hapus file langsung dari pohon file (klik kanan)
 - Editor dibundel lokal (CodeMirror 5, MIT) — jalan tanpa internet
 
+**Terminal (Command Line)**
+- Menu **Terminal** → prompt seperti CMD di komputer/server ini:
+  `cd` nempel antar perintah, pindah drive `D:`, riwayat panah atas/bawah,
+  `Tab` lengkapi nama file/perintah, `Ctrl+C`/tombol Stop hentikan perintah,
+  output mengalir langsung (streaming), batas waktu bisa dipilih
+- `php` dan `mysql` **ketemu otomatis** dari DevStack
+  (`C:\DevStack\bin\php\php-<versi>`, `bin\mysql\mysql-<versi>\bin`,
+  versi aktif dibaca dari `devstack.json`), Laragon, dan XAMPP —
+  walau belum masuk PATH proses web server
+- `mysql -u root` masuk **mode MySQL interaktif** (prompt `mysql>`):
+  query boleh beberapa baris sampai `;`, `USE db;` nempel,
+  `exit` kembali ke shell. Password bisa diminta lewat dialog aman
+- `php -a` masuk mode PHP interaktif per baris
+- Klik kanan folder → **Buka terminal di sini**, atau menu Lainnya di
+  file manager; terminal langsung mulai di folder itu
+- Program layar-penuh (vim, top, ssh, REPL lain) ditolak dengan petunjuk
+  penggantinya, bukan menggantung
+- Matikan lewat `TERMINAL_ENABLED=false` di `.env` untuk server publik
+
 **Keamanan**
 - Semua path divalidasi tetap di dalam drive yang dipilih
   (anti `../` dan symlink keluar), ekstrak ZIP anti zip-slip
@@ -50,6 +70,9 @@ CSS biru, gambar hijau, ZIP cokelat, dan seterusnya).
 - File inti FileKuy (`.env`, `app/`, `config/`, dll.) boleh diedit lewat
   editor tapi tidak bisa dihapus/dipindah/di-rename dari file manager
 - `.htaccess` memblokir akses web ke `.env`, `app/`, dan `config/`
+- Terminal adalah **akses shell penuh** untuk yang sudah login
+  (setara membuka CMD di komputer itu) — perlakukan password FileKuy
+  seperti password komputer, dan matikan terminal di hosting bersama
 
 ## Cara pasang
 
@@ -69,6 +92,11 @@ plus folder `Demo` berisi contoh proyek untuk mencoba.
 php -S localhost:8080 router.php
 # buka http://localhost:8080
 ```
+
+Catatan: PHP built-in server di Windows hanya satu thread, jadi tombol
+Stop terminal baru terproses setelah perintah selesai di mode ini.
+Di Apache (DevStack) tidak ada batasan itu. Di Linux/macOS bisa
+`PHP_CLI_SERVER_WORKERS=4 php -S localhost:8080 router.php`.
 
 ### Hosting / Apache
 Upload folder ini ke `public_html` (atau subfoldernya). Syarat: PHP 8.0+,
@@ -90,6 +118,12 @@ SHOW_HIDDEN=true
 ALLOW_AUTO_DRIVES=true
 # Folder khusus di pilihan drive: Label=path;Label Lain=path
 ROOTS=Demo=storage/demo
+# Terminal seperti CMD (akses php/mysql untuk yang login).
+# PERINGATAN: akses shell penuh — matikan di server publik/hosting bersama.
+TERMINAL_ENABLED=true
+TERMINAL_TIMEOUT=120
+# Folder tambahan untuk PATH terminal, pisahkan dengan |
+TERMINAL_PATH_EXTRA=
 ```
 
 Tidak suka `.env`? Nilai bawaannya ada di `config/config.php` — ubah di sana,
@@ -101,11 +135,13 @@ Tidak suka `.env`? Nilai bawaannya ada di `config/config.php` — ubah di sana,
 filekuy/
 ├── index.php          File manager
 ├── editor.php         Text editor (pilih folder / workspace / satu file)
+├── terminal.php       Terminal seperti CMD (+ mode MySQL/PHP interaktif)
 ├── login.php  logout.php  api.php  router.php
 ├── .env               Konfigurasi + login
 ├── app/
 │   ├── bootstrap.php  .env, sesi, CSRF
 │   ├── filesystem.php Drive, validasi path, CRUD, ZIP
+│   ├── terminal.php   Shell streaming, deteksi php/mysql DevStack
 │   └── view.php       Ikon UI + kerangka halaman
 ├── config/config.php  Nilai bawaan
 ├── assets/

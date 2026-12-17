@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 require __DIR__ . '/app/filesystem.php';
+require __DIR__ . '/app/terminal.php';
 
 if (!is_logged_in()) json_out(['ok' => false, 'error' => 'Belum login.'], 401);
 
@@ -30,6 +31,22 @@ function root_rel(): array
 
 try {
     switch ($action) {
+        case 'terminal_info': {
+            if (!terminal_enabled()) json_out(['ok' => true, 'enabled' => false]);
+            json_out(['ok' => true] + terminal_info(
+                isset($_GET['drive']) ? (string)$_GET['drive'] : null,
+                isset($_GET['path']) ? (string)$_GET['path'] : null
+            ));
+        }
+
+        case 'terminal_complete': {
+            if (!terminal_enabled()) json_out(['ok' => false, 'error' => 'Terminal dimatikan di .env (TERMINAL_ENABLED=false).'], 403);
+            start_session();
+            $cwd = $_SESSION['fk_term_cwd'] ?? terminal_default_cwd();
+            session_write_close();
+            json_out(['ok' => true, 'matches' => terminal_complete($cwd, (string)($_GET['prefix'] ?? ''))]);
+        }
+
         case 'drives': {
             $roots = array_map(static fn($r) => ['id' => $r['id'], 'label' => $r['label'], 'kind' => $r['kind']], list_roots());
             json_out(['ok' => true, 'drives' => $roots, 'show_hidden' => (bool)$cfg['show_hidden'],
@@ -120,6 +137,23 @@ try {
     check_csrf();
 
     switch ($action) {
+        case 'terminal_run': {
+            if (!terminal_enabled()) json_out(['ok' => false, 'error' => 'Terminal dimatikan di .env (TERMINAL_ENABLED=false).'], 403);
+            terminal_run(
+                (string)param('command', ''),
+                (string)param('run_id', ''),
+                (int)param('timeout', 0)
+            );
+            exit;
+        }
+
+        case 'terminal_kill': {
+            if (!terminal_enabled()) json_out(['ok' => false, 'error' => 'Terminal dimatikan di .env (TERMINAL_ENABLED=false).'], 403);
+            $killed = terminal_kill((string)param('run_id', ''));
+            session_write_close();
+            json_out(['ok' => true, 'killed' => $killed]);
+        }
+
         case 'mkdir': {
             [$drive, $path] = root_rel();
             $name = validate_name((string)param('name', ''));

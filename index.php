@@ -27,6 +27,7 @@ page_head('File Manager');
         <p class="side-label">Menu</p>
         <a class="nav-item active" href="index.php"><?= ui_icon('folder', 18) ?> File Manager</a>
         <a class="nav-item" href="editor.php"><?= ui_icon('code', 18) ?> Text Editor</a>
+        <a class="nav-item" href="terminal.php"><?= ui_icon('terminal', 18) ?> Terminal</a>
       </nav>
 
       <div>

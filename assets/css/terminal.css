@@ -1,0 +1,60 @@
+/* FileKuy — terminal: chrome putih/abu/biru, layar gelap seperti CMD/editor. */
+
+.term-cwd-label{
+  color:var(--muted);font-size:13px;font-family:var(--mono);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;
+}
+.quick-list{display:flex;flex-direction:column;gap:6px}
+.quick-item{
+  text-align:left;font-family:var(--mono);font-size:12.5px;padding:7px 10px;
+  border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--bg);color:#33383f;
+  transition:border-color .12s ease,background-color .12s ease;
+}
+.quick-item:hover{border-color:var(--blue);background:var(--blue-softer);color:var(--blue)}
+#termInfoMeta{font-family:var(--mono);font-size:11.5px;word-break:break-all;line-height:1.7}
+#termInfoMeta .ok{color:var(--ok);font-weight:700}
+#termInfoMeta .missing{color:var(--danger);font-weight:700}
+
+.term-main{min-height:0}
+.term-toolbar{
+  flex:none;display:flex;align-items:center;gap:10px;padding:9px 14px;
+  border-bottom:1px solid var(--line-soft);flex-wrap:wrap;
+}
+.term-title{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.term-title svg{color:var(--blue)}
+.term-mode-chip{
+  font-family:var(--mono);font-size:12px;font-weight:700;color:var(--blue);
+  background:var(--blue-soft);border-radius:99px;padding:3px 10px;
+}
+.term-toolbar .spacer{flex:1}
+.term-timeout{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}
+.term-timeout select{height:30px;padding:0 8px}
+
+.term-screen{
+  flex:1;min-height:0;overflow:auto;background:#1e1f22;color:#e6e6e6;
+  font-family:var(--mono);font-size:13.5px;line-height:1.6;
+  padding:14px 16px 18px;cursor:text;
+}
+.term-output{white-space:pre-wrap;word-break:break-word}
+.term-output .cmd-line{color:#ffffff}
+.term-output .prompt-text{color:#79b8ff;font-weight:700}
+.term-output .muted-line{color:#8b949e}
+.term-output .error-line{color:#ff9d94}
+.term-output .ok-line{color:#7ee787}
+.term-input-line{display:flex;align-items:baseline;gap:8px}
+.term-prompt{color:#79b8ff;font-weight:700;white-space:nowrap;flex:none;max-width:55%;overflow:hidden;text-overflow:ellipsis}
+.term-prompt.mysql{color:#7ee787}
+.term-prompt.php{color:#b392f0}
+#termInput{
+  flex:1;min-width:0;background:transparent;border:0;outline:none;color:#ffffff;
+  font-family:var(--mono);font-size:13.5px;line-height:1.6;padding:0;caret-color:#ffffff;
+}
+#termInput:disabled{color:#8b949e}
+.term-running{color:#ffd479}
+
+@media (max-width:820px){
+  .term-cwd-label{display:none}
+  .term-screen{font-size:12.5px;padding:11px 12px 14px}
+  #termInput{font-size:12.5px}
+  .term-prompt{max-width:45%}
+}

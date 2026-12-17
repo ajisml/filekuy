@@ -554,6 +554,10 @@
       items.push({ label: en.type === 'dir' ? 'Buka folder' : 'Buka', icon: en.type === 'dir' ? 'folder' : 'eye', fn: function () { openEntry(en); } });
       if (en.is_text) items.push({ label: 'Edit di text editor', icon: 'edit', fn: function () { editEntry(en); } });
       items.push({ label: 'Buka folder ini di text editor', icon: 'code', fn: function () { openInEditorWorkspace(en); } });
+      items.push({ label: 'Buka terminal di sini', icon: 'terminal', fn: function () {
+        location.href = 'terminal.php?drive=' + encodeURIComponent(state.drive) +
+          '&path=' + encodeURIComponent(en.type === 'dir' ? en.path : parentPath(en.path));
+      } });
       if (en.is_image || en.is_video || en.is_audio || en.ext === 'pdf') {
         items.push({ label: 'Pratinjau', icon: 'eye', fn: function () { previewEntry(en); } });
       }
@@ -600,6 +604,10 @@
     var items = [
       { label: 'Buka folder ini di text editor', icon: 'code', fn: function () {
           location.href = 'editor.php?drive=' + encodeURIComponent(state.drive) + '&folder=' + encodeURIComponent(state.path);
+        } },
+      { label: 'Buka terminal di folder ini', icon: 'terminal', fn: function () {
+          location.href = 'terminal.php?drive=' + encodeURIComponent(state.drive) +
+            '&path=' + encodeURIComponent(state.path);
         } },
       { label: state.showHidden ? 'Sembunyikan file tersembunyi' : 'Tampilkan file tersembunyi', icon: 'eye',
         fn: function () { state.showHidden = !state.showHidden; load(false); } },

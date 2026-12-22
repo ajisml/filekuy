@@ -1,4 +1,4 @@
-# FileKuy — File Manager, Text Editor & Terminal PHP
+# FileKuy — File Manager, Text Editor, Terminal & Auto-Update PHP
 
 File manager PHP satu proyek penuh (bukan single-file) dengan text editor
 ala Sublime Text dan terminal seperti CMD. Desain flat putih + abu `#d1d1d1` + biru `#216ef9`,
@@ -8,6 +8,7 @@ CSS biru, gambar hijau, ZIP cokelat, dan seterusnya).
 ![File manager](screenshot/02-file-manager.png)
 ![Text editor](screenshot/07-editor-workspace.png)
 ![Terminal mode MySQL](screenshot/11-terminal-mysql.png)
+![Halaman Pembaruan](screenshot/14-pembaruan.png)
 
 ## Fitur
 
@@ -62,6 +63,19 @@ CSS biru, gambar hijau, ZIP cokelat, dan seterusnya).
 - Program layar-penuh (vim, top, ssh, REPL lain) ditolak dengan petunjuk
   penggantinya, bukan menggantung
 - Matikan lewat `TERMINAL_ENABLED=false` di `.env` untuk server publik
+
+**Pembaruan (auto-update dari GitHub)**
+- Menu **Pembaruan** → halaman khusus: versi terpasang vs versi terbaru
+  di release GitHub `ajisml/filekuy`, lengkap dengan catatan rilisnya
+- Klik **Update Sekarang** → ZIP release diunduh, checksum SHA-256
+  diverifikasi terhadap digest GitHub, versi sekarang di-backup otomatis
+  ke `storage/updates/backups/`, lalu update dipasang langsung
+- File `.env` dan folder `storage/` **tidak ditimpa** — password dan
+  data lokal aman
+- Ada juga **update manual**: upload `filekuy.zip` dari web, dipasang
+  dengan cara yang sama
+- Backup lama bisa dikembalikan (rollback) dari halaman yang sama
+- Repo sumber bisa diganti lewat `UPDATE_REPO=` di `.env` bila fork
 
 **Keamanan**
 - Semua path divalidasi tetap di dalam drive yang dipilih
@@ -136,12 +150,15 @@ filekuy/
 ├── index.php          File manager
 ├── editor.php         Text editor (pilih folder / workspace / satu file)
 ├── terminal.php       Terminal seperti CMD (+ mode MySQL/PHP interaktif)
+├── update.php         Pembaruan dari GitHub + upload ZIP + rollback
 ├── login.php  logout.php  api.php  router.php
 ├── .env               Konfigurasi + login
 ├── app/
 │   ├── bootstrap.php  .env, sesi, CSRF
 │   ├── filesystem.php Drive, validasi path, CRUD, ZIP
 │   ├── terminal.php   Shell streaming, deteksi php/mysql DevStack
+│   ├── updater.php    Cek/unduh/verifikasi/pasang update, backup
+│   ├── version.php    Versi terpasang + repo sumber update
 │   └── view.php       Ikon UI + kerangka halaman
 ├── config/config.php  Nilai bawaan
 ├── assets/

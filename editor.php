@@ -63,6 +63,7 @@ page_head('Text Editor', $mode === 'picker' ? ['assets/css/editor.css'] : $cmCss
         <a class="nav-item" href="index.php"><?= ui_icon('folder', 18) ?> File Manager</a>
         <a class="nav-item active" href="editor.php"><?= ui_icon('code', 18) ?> Text Editor</a>
         <a class="nav-item" href="terminal.php"><?= ui_icon('terminal', 18) ?> Terminal</a>
+        <a class="nav-item" href="update.php"><?= ui_icon('refresh', 18) ?> Pembaruan</a>
       </nav>
       <div class="side-foot">
         Editor mendukung syntax highlight, autocomplete (<kbd>Ctrl</kbd>+<kbd>Space</kbd>),

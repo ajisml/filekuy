@@ -3,6 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 require __DIR__ . '/app/filesystem.php';
 require __DIR__ . '/app/terminal.php';
+require __DIR__ . '/app/updater.php';
 
 if (!is_logged_in()) json_out(['ok' => false, 'error' => 'Belum login.'], 401);
 
@@ -45,6 +46,14 @@ try {
             $cwd = $_SESSION['fk_term_cwd'] ?? terminal_default_cwd();
             session_write_close();
             json_out(['ok' => true, 'matches' => terminal_complete($cwd, (string)($_GET['prefix'] ?? ''))]);
+        }
+
+        case 'update_check': {
+            json_out(['ok' => true] + updater_check(!empty($_GET['force'])));
+        }
+
+        case 'update_backups': {
+            json_out(['ok' => true, 'current' => FILEKUY_VERSION, 'backups' => updater_list_backups()]);
         }
 
         case 'drives': {
@@ -152,6 +161,32 @@ try {
             $killed = terminal_kill((string)param('run_id', ''));
             session_write_close();
             json_out(['ok' => true, 'killed' => $killed]);
+        }
+
+        case 'update_apply': {
+            set_time_limit(600);
+            session_write_close();
+            json_out(['ok' => true] + updater_apply_github());
+        }
+
+        case 'update_upload': {
+            set_time_limit(600);
+            if (empty($_FILES['package']) || ($_FILES['package']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                throw new RuntimeException('Tidak ada file ZIP yang diunggah.');
+            }
+            $tmp = (string)$_FILES['package']['tmp_name'];
+            if (!is_uploaded_file($tmp)) throw new RuntimeException('Unggahan tidak valid.');
+            if ((int)$_FILES['package']['size'] > 50 * 1024 * 1024) {
+                throw new RuntimeException('ZIP pembaruan melebihi 50 MB.');
+            }
+            session_write_close();
+            json_out(['ok' => true] + updater_apply_zip($tmp, 'Upload manual ' . basename((string)$_FILES['package']['name'])));
+        }
+
+        case 'update_restore': {
+            set_time_limit(600);
+            session_write_close();
+            json_out(['ok' => true] + updater_restore_backup((string)param('name', '')));
         }
 
         case 'mkdir': {

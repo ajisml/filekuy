@@ -118,7 +118,7 @@ function is_protected(string $abs): bool
     if ($real === $app) return true;
     if (!str_starts_with($real, rtrim($app, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) return false;
     $rel = str_replace('\\', '/', substr($real, strlen(rtrim($app, DIRECTORY_SEPARATOR)) + 1));
-    foreach (['.env', 'index.php', 'login.php', 'logout.php', 'editor.php', 'terminal.php', 'api.php', 'config/', 'app/', 'assets/'] as $p) {
+    foreach (['.env', 'index.php', 'login.php', 'logout.php', 'editor.php', 'terminal.php', 'update.php', 'api.php', 'config/', 'app/', 'assets/'] as $p) {
         if ($rel === rtrim($p, '/') || str_starts_with($rel, $p)) return true;
     }
     return false;

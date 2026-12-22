@@ -42,6 +42,8 @@ function app_config(): array
     $cfg['terminal_enabled']  = $bool($env['TERMINAL_ENABLED'] ?? null, (bool)($cfg['terminal_enabled'] ?? true));
     if (!empty($env['TERMINAL_TIMEOUT'])) $cfg['terminal_timeout'] = max(5, min(3600, (int)$env['TERMINAL_TIMEOUT']));
     if (isset($env['TERMINAL_PATH_EXTRA'])) $cfg['terminal_path_extra'] = $env['TERMINAL_PATH_EXTRA'];
+    if (!empty($env['UPDATE_REPO'])) $cfg['update_repo'] = $env['UPDATE_REPO'];
+    if (!empty($env['UPDATE_API_BASE'])) $cfg['update_api_base'] = $env['UPDATE_API_BASE'];
     if (!empty($env['ROOTS'])) {
         $roots = [];
         foreach (explode(';', $env['ROOTS']) as $pair) {

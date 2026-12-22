@@ -19,6 +19,9 @@ return [
     'terminal_timeout' => 120, // detik maksimal satu perintah
     // Folder tambahan untuk PATH terminal, pisahkan dengan |
     'terminal_path_extra' => '',
+    // Sumber pembaruan (halaman Pembaruan). Kosong = ajisml/filekuy.
+    'update_repo' => '',
+    'update_api_base' => '',
     // Folder khusus: 'Label' => 'path' (relatif terhadap folder FileKuy boleh)
     'roots'           => [
         'Demo' => 'storage/demo',

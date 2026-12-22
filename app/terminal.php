@@ -34,30 +34,53 @@ function terminal_path_dirs(): array
     }
 
     if (is_windows()) {
-        // DevStack: %DEVSTACK_HOME%\bin\php\php-<versi>, bin\mysql\mysql-<versi>\bin
-        $devstackHomes = array_filter([
-            getenv('DEVSTACK_HOME') ?: null,
-            'C:\\DevStack',
-            dirname(APP_ROOT, 2), // bila FileKuy ada di <DevStack>\www\filekuy
-        ]);
-        foreach ($devstackHomes as $home) {
-            $active = [];
+        // Kandidat root DevStack/Laragon/XAMPP: env, folder induk FileKuy
+        // (mis. FileKuy di E:\laragon\www\filekuy -> E:\laragon), lalu semua drive.
+        $roots = [];
+        $addRoot = static function (?string $root) use (&$roots): void {
+            if ($root && is_dir($root) && !in_array($root, $roots, true)) $roots[] = $root;
+        };
+        $addRoot(getenv('DEVSTACK_HOME') ?: null);
+        $ancestor = APP_ROOT;
+        for ($i = 0; $i < 4; $i++) {
+            $ancestor = dirname($ancestor);
+            $addRoot($ancestor);
+            if (preg_match('/^[a-zA-Z]:\\\\?$/', $ancestor)) break;
+        }
+        foreach (range('A', 'Z') as $letter) {
+            if (!is_dir($letter . ':\\')) continue;
+            foreach (['DevStack', 'laragon', 'xampp'] as $name) {
+                $addRoot($letter . ':\\' . $name);
+            }
+        }
+        // MySQL Server resmi / MariaDB terpasang terpisah
+        foreach (['C:\\Program Files\\MySQL\\MySQL Server *\\bin',
+                  'C:\\Program Files\\MariaDB *\\bin'] as $pattern) {
+            foreach (glob($pattern, GLOB_ONLYDIR) ?: [] as $d) $add($d);
+        }
+
+        foreach ($roots as $home) {
+            // DevStack: versi aktif dari devstack.json didahulukan
             $jsonFile = $home . '\\devstack.json';
             if (is_file($jsonFile)) {
-                $decoded = json_decode((string)file_get_contents($jsonFile), true);
-                if (is_array($decoded)) $active = $decoded;
+                $active = json_decode((string)file_get_contents($jsonFile), true);
+                if (is_array($active)) {
+                    if (!empty($active['php_active'])) $add($home . '\\bin\\php\\php-' . $active['php_active']);
+                    if (!empty($active['mysql'])) $add($home . '\\bin\\mysql\\mysql-' . $active['mysql'] . '\\bin');
+                }
+                $add($home); // devstack.exe sendiri
             }
-            if (!empty($active['php_active'])) $add($home . '\\bin\\php\\php-' . $active['php_active']);
-            if (!empty($active['mysql'])) $add($home . '\\bin\\mysql\\mysql-' . $active['mysql'] . '\\bin');
-            foreach (glob($home . '\\bin\\php\\php-*', GLOB_ONLYDIR) ?: [] as $d) $add($d);
-            foreach (glob($home . '\\bin\\mysql\\mysql-*\\bin', GLOB_ONLYDIR) ?: [] as $d) $add($d);
-            $add($home); // devstack.exe sendiri
+            // DevStack & Laragon: bin\php\php-*, bin\mysql\<versi>\bin, bin\mariadb\<versi>\bin
+            // (versi terbaru dulu supaya yang terpakai yang paling baru)
+            foreach (['\\bin\\php\\php-*', '\\bin\\mysql\\*\\bin', '\\bin\\mariadb\\*\\bin'] as $suffix) {
+                $found = glob($home . $suffix, GLOB_ONLYDIR) ?: [];
+                rsort($found, SORT_NATURAL);
+                foreach ($found as $d) $add($d);
+            }
+            // XAMPP: php\, mysql\bin
+            $add($home . '\\php');
+            $add($home . '\\mysql\\bin');
         }
-        // Laragon & XAMPP
-        foreach (glob('C:\\laragon\\bin\\php\\php-*', GLOB_ONLYDIR) ?: [] as $d) $add($d);
-        foreach (glob('C:\\laragon\\bin\\mysql\\mysql-*\\bin', GLOB_ONLYDIR) ?: [] as $d) $add($d);
-        $add('C:\\xampp\\php');
-        $add('C:\\xampp\\mysql\\bin');
     }
 
     // PHP yang sedang menjalankan FileKuy (bila ini php CLI, bukan mod_php/httpd)
@@ -142,7 +165,11 @@ function strip_ansi(string $text): string
 function terminal_default_cwd(): string
 {
     $home = getenv('USERPROFILE') ?: getenv('HOME') ?: '';
-    if ($home !== '' && is_dir($home)) return $home;
+    // Apache sebagai service berjalan sebagai SYSTEM: USERPROFILE-nya
+    // C:\Windows\system32\config\systemprofile — bukan tempat mulai yang berguna.
+    $isServiceProfile = is_windows() && $home !== ''
+        && !preg_match('#^[a-zA-Z]:\\\\Users\\\\#i', $home);
+    if ($home !== '' && is_dir($home) && !$isServiceProfile) return $home;
     return APP_ROOT;
 }
 
@@ -159,6 +186,11 @@ function terminal_info(?string $drive, ?string $path): array
     }
     $cwd = $_SESSION['fk_term_cwd'] ?? terminal_default_cwd();
     if (!is_dir($cwd)) $cwd = terminal_default_cwd();
+    // Sesi lama bisa terlanjur menyimpan folder profil service Apache.
+    if (is_windows() && preg_match('#\\\\system32\\\\config\\\\systemprofile#i', $cwd)
+        && ($drive === null || $drive === '')) {
+        $cwd = terminal_default_cwd();
+    }
     $_SESSION['fk_term_cwd'] = $cwd;
 
     $phpPath = terminal_which('php');

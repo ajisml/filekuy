@@ -51,7 +51,7 @@ CSS biru, gambar hijau, ZIP cokelat, dan seterusnya).
   output mengalir langsung (streaming), batas waktu bisa dipilih
 - `php` dan `mysql` **ketemu otomatis** dari DevStack
   (`C:\DevStack\bin\php\php-<versi>`, `bin\mysql\mysql-<versi>\bin`,
-  versi aktif dibaca dari `devstack.json`), Laragon, dan XAMPP —
+  versi aktif dibaca dari `devstack.json`), Laragon, dan XAMPP di drive mana pun —
   walau belum masuk PATH proses web server
 - `mysql -u root` masuk **mode MySQL interaktif** (prompt `mysql>`):
   query boleh beberapa baris sampai `;`, `USE db;` nempel,

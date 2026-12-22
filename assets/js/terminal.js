@@ -415,6 +415,10 @@
       (data.user ? ' sebagai ' + data.user : ''), 'muted-line');
     printLine(data.php ? 'php    : ' + data.php.path : 'php    : tidak ditemukan di PATH', data.php ? 'muted-line' : 'error-line');
     printLine(data.mysql ? 'mysql  : ' + data.mysql.path : 'mysql  : tidak ditemukan di PATH', data.mysql ? 'muted-line' : 'error-line');
+    if (!data.mysql) {
+      printLine('         Folder bin MySQL bisa ditambah manual lewat TERMINAL_PATH_EXTRA di .env,', 'muted-line');
+      printLine('         contoh: TERMINAL_PATH_EXTRA=E:\\laragon\\bin\\mysql\\mysql-8.0.30-winx64\\bin', 'muted-line');
+    }
     printLine('Ketik help untuk contoh perintah. mysql -u root masuk mode MySQL interaktif.', 'muted-line');
     printLine('');
     renderPrompt();
